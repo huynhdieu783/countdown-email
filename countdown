@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countdown Timer with Days - Figma Style</title>
+  <!-- Nhập Font Oxanium / Orbitron từ Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Oxanium:wght@700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #ffffff; /* Màu nền xám Figma */
+      color: #ffffff;
+      font-family: 'Oxanium', 'Orbitron', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Tinh chỉnh gap = 30px để 4 nhóm nằm gọn gàng trên 1 hàng */
+    .countdown-container {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .digit-group {
+      display: flex;
+      gap: 8px; /* Khoảng cách giữa 2 thẻ trong cùng 1 nhóm */
+      position: relative;
+    }
+
+    /* Điều chỉnh kích thước card nhỏ lại một chút (120x165px) để chuẩn tỉ lệ 4 nhóm */
+    .card {
+      width: 120px;
+      height: 165px;
+      background-color: #ef3658; /* Màu đỏ hồng Figma */
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(239, 54, 88, 0.35);
+      transition: transform 0.15s ease-in-out;
+    }
+
+    .digit {
+      font-size: 95px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Nhãn bên dưới (DAYS, HOURS, MINUTES, SECONDS) */
+    .group-label {
+      position: absolute;
+      bottom: -30px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: #6e6e73;
+      font-weight: 700;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="countdown-container">
+    <!-- Nhóm Ngày (DAYS) -->
+    <div class="digit-group">
+      <div class="card"><span class="digit" id="d1">0</span></div>
+      <div class="card"><span class="digit" id="d2">0</span></div>
+      <div class="group-label">DAYS</div>
+    </div>
+
+    <!-- Nhóm Giờ (HOURS) -->
+    <div class="digit-group">
+      <div class="card"><span class="digit" id="h1">0</span></div>
+      <div class="card"><span class="digit" id="h2">0</span></div>
+      <div class="group-label">HOURS</div>
+    </div>
+
+    <!-- Nhóm Phút (MINUTES) -->
+    <div class="digit-group">
+      <div class="card"><span class="digit" id="m1">0</span></div>
+      <div class="card"><span class="digit" id="m2">0</span></div>
+      <div class="group-label">MINUTES</div>
+    </div>
+
+    <!-- Nhóm Giây (SECONDS) -->
+    <div class="digit-group">
+      <div class="card"><span class="digit" id="s1">0</span></div>
+      <div class="card"><span class="digit" id="s2">0</span></div>
+      <div class="group-label">SECONDS</div>
+    </div>
+  </div>
+
+  <script>
+    // 🎯 Mốc thời gian đích: 00:00:00 Ngày 03/08 (Giờ Hồ Chí Minh GMT+7)
+    const TARGET_DATE_STR = "2026-08-03T00:00:00+07:00";
+    const targetTime = new Date(TARGET_DATE_STR).getTime();
+
+    function updateDigit(id, newValue) {
+      const el = document.getElementById(id);
+      if (el && el.innerText !== newValue) {
+        el.innerText = newValue;
+        const card = el.parentElement;
+        card.classList.remove('tick');
+        void card.offsetWidth; // Trigger CSS reflow
+        card.classList.add('tick');
+      }
+    }
+
+    function updateTimer() {
+      const now = new Date().getTime();
+      const difference = targetTime - now;
+
+      // Khi đã qua thời gian đếm ngược
+      if (difference <= 0) {
+        ['d1','d2','h1','h2','m1','m2','s1','s2'].forEach(id => updateDigit(id, '0'));
+        return;
+      }
+
+      // Công thức tính Ngày - Giờ - Phút - Giây
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      // Chuyển thành chuỗi 2 chữ số (vd: 4 -> "04")
+      const dStr = String(days).padStart(2, '0');
+      const hStr = String(hours).padStart(2, '0');
+      const mStr = String(minutes).padStart(2, '0');
+      const sStr = String(seconds).padStart(2, '0');
+
+      // Gán số vào từng vị trí card
+      updateDigit('d1', dStr[0] || '0');
+      updateDigit('d2', dStr[1] || '0');
+      updateDigit('h1', hStr[0] || '0');
+      updateDigit('h2', hStr[1] || '0');
+      updateDigit('m1', mStr[0] || '0');
+      updateDigit('m2', mStr[1] || '0');
+      updateDigit('s1', sStr[0] || '0');
+      updateDigit('s2', sStr[1] || '0');
+    }
+
+    // Cập nhật mỗi giây
+    setInterval(updateTimer, 1000);
+    updateTimer();
+  </script>
+</body>
+</html>
